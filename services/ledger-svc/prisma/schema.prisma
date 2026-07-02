@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model LedgerEntry {
+  id         String   @id @default(uuid())
+  eventId    String   @unique
+  paymentId  String   @unique
+  amount     Decimal  @db.Decimal(12, 2)
+  currency   String   @db.VarChar(3)
+  merchantId String
+  recordedAt DateTime @default(now())
+
+  @@index([merchantId])
+  @@index([recordedAt])
+}

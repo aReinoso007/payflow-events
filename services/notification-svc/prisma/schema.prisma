@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NotificationOutcome {
+  PROCESSED
+  FAILED
+}
+
+model Notification {
+  id         String              @id @default(uuid())
+  eventId    String              @unique
+  paymentId  String
+  payerEmail String
+  outcome    NotificationOutcome
+  message    String
+  createdAt  DateTime            @default(now())
+
+  @@index([paymentId])
+  @@index([createdAt])
+}

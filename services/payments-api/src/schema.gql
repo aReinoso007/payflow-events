@@ -1,0 +1,40 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input CreatePaymentInput {
+  amount: Float!
+  currency: String!
+  merchantId: String!
+  payerEmail: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Mutation {
+  createPayment(input: CreatePaymentInput!): Payment!
+}
+
+type Payment {
+  amount: Float!
+  createdAt: DateTime!
+  currency: String!
+  id: ID!
+  merchantId: String!
+  payerEmail: String!
+  status: PaymentStatus!
+}
+
+enum PaymentStatus {
+  FAILED
+  PENDING
+  PROCESSED
+}
+
+type Query {
+  payment(id: ID!): Payment
+  payments: [Payment!]!
+}

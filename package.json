@@ -1,0 +1,28 @@
+{
+  "name": "payflow-events",
+  "private": true,
+  "workspaces": [
+    "services/*",
+    "packages/*",
+    "dashboard"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "wait:infra": "node scripts/wait-for-infra.mjs",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "dev": "turbo run dev --filter='./services/*' --filter='./dashboard'",
+    "build": "turbo run build --filter='./services/*' --filter='./dashboard'",
+    "stop": "node scripts/stop-dev.mjs",
+    "up": "npm run infra:up && npm run wait:infra && npm run setup && npm run dev",
+    "down": "npm run stop && npm run infra:down"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "npm@10.9.2"
+}
