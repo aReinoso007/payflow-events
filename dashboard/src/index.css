@@ -295,6 +295,148 @@ td {
   color: #94a3b8;
 }
 
+.section-copy {
+  margin: -0.5rem 0 1rem;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.pipeline-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.pipeline-card {
+  padding: 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(15, 23, 42, 0.65);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pipeline-card.pipeline-active {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15);
+}
+
+.pipeline-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.pipeline-card-head small {
+  display: block;
+  color: #94a3b8;
+  margin-top: 0.15rem;
+}
+
+.pipeline-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.pipeline-track-segment {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.pipeline-connector {
+  position: absolute;
+  left: -0.2rem;
+  top: 1.1rem;
+  width: 0.35rem;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.pipeline-connector-done {
+  background: rgba(34, 197, 94, 0.65);
+}
+
+.pipeline-connector-failed {
+  background: rgba(239, 68, 68, 0.65);
+}
+
+.pipeline-connector-active {
+  background: rgba(56, 189, 248, 0.65);
+}
+
+.pipeline-step {
+  flex: 1;
+  padding: 0.65rem 0.5rem;
+  border-radius: 0.65rem;
+  background: rgba(30, 41, 59, 0.75);
+  min-height: 4.5rem;
+}
+
+.pipeline-step-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+}
+
+.pipeline-step-done .pipeline-step-icon {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.pipeline-step-failed .pipeline-step-icon {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.pipeline-step-skipped .pipeline-step-icon {
+  background: rgba(148, 163, 184, 0.12);
+  color: #64748b;
+}
+
+.pipeline-step-active .pipeline-step-icon {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.pipeline-step-body strong {
+  display: block;
+  font-size: 0.78rem;
+}
+
+.pipeline-step-body small {
+  display: block;
+  margin-top: 0.25rem;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.row-active {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.75;
+  }
+}
+
 @media (max-width: 900px) {
   .grid,
   .stats {
@@ -307,5 +449,13 @@ td {
 
   .header {
     flex-direction: column;
+  }
+
+  .pipeline-track {
+    grid-template-columns: 1fr;
+  }
+
+  .pipeline-connector {
+    display: none;
   }
 }

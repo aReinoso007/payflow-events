@@ -19,4 +19,5 @@ export const CONSUMER_GROUPS = {
   NOTIFICATION: 'notification-group',
   LEDGER: 'ledger-group',
   DASHBOARD_BRIDGE: 'dashboard-bridge-group',
+  PAYMENT_STATUS: 'payment-status-group',
 } as const;

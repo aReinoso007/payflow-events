@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   LedgerBalance,
   Notification,
@@ -12,6 +12,8 @@ import {
   topicClass,
   topicLabel,
 } from './api';
+import { PaymentPipelineCard } from './PaymentPipelineCard';
+import { buildPipelines, derivePaymentStatus } from './pipeline';
 
 const DEFAULT_MERCHANT = 'merchant-1';
 
@@ -23,9 +25,12 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activePaymentId, setActivePaymentId] = useState<string | null>(null);
 
   const [amount, setAmount] = useState('120.50');
   const [payerEmail, setPayerEmail] = useState('buyer@example.com');
+
+  const pipelines = useMemo(() => buildPipelines(events), [events]);
 
   async function refreshSideData() {
     const [nextPayments, nextNotifications, nextBalance] = await Promise.all([
@@ -43,13 +48,16 @@ export default function App() {
       setError(err instanceof Error ? err.message : 'Failed to load data'),
     );
 
-    const disconnect = connectEventStream(
-      (event) => {
-        setEvents((current) => [event, ...current].slice(0, 100));
-        void refreshSideData();
-      },
-      setConnected,
-    );
+    const disconnect = connectEventStream((event) => {
+      setEvents((current) => [event, ...current].slice(0, 200));
+
+      const paymentId = event.payload.paymentId;
+      if (typeof paymentId === 'string' && event.topic.includes('created')) {
+        setActivePaymentId(paymentId);
+      }
+
+      void refreshSideData();
+    }, setConnected);
 
     return () => disconnect();
   }, []);
@@ -60,12 +68,13 @@ export default function App() {
     setError(null);
 
     try {
-      await createPayment({
+      const payment = await createPayment({
         amount: Number(amount),
         currency: 'USD',
         payerEmail,
         merchantId: DEFAULT_MERCHANT,
       });
+      setActivePaymentId(payment.id);
       await refreshSideData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Payment failed');
@@ -82,7 +91,7 @@ export default function App() {
           <h1>Event-driven payment dashboard</h1>
         </div>
         <div className={`status ${connected ? 'online' : 'offline'}`}>
-          {connected ? 'Live stream connected' : 'Stream disconnected'}
+          {connected ? 'Live stream connected' : 'Reconnecting…'}
         </div>
       </header>
 
@@ -113,8 +122,8 @@ export default function App() {
               />
             </label>
             <p className="hint">
-              Try <code>6000</code> or <code>buyer@fraud.test</code> to trigger
-              a failure.
+              Guaranteed fail: amount <code>6000</code> or email{' '}
+              <code>buyer@fraud.test</code>
             </p>
             <button type="submit" disabled={submitting}>
               {submitting ? 'Submitting…' : 'Create payment'}
@@ -139,10 +148,29 @@ export default function App() {
         </section>
 
         <section className="panel panel-wide">
+          <h2>Payment pipelines</h2>
+          <p className="section-copy">
+            Watch each payment move through the system as Kafka events arrive.
+          </p>
+          <div className="pipeline-list">
+            {pipelines.length === 0 && (
+              <p className="empty">Create a payment to see the pipeline animate.</p>
+            )}
+            {pipelines.slice(0, 6).map((pipeline) => (
+              <PaymentPipelineCard
+                key={pipeline.paymentId}
+                pipeline={pipeline}
+                active={pipeline.paymentId === activePaymentId}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="panel panel-wide">
           <h2>Live event feed</h2>
           <div className="event-list">
             {events.length === 0 && (
-              <p className="empty">Create a payment to see events stream in.</p>
+              <p className="empty">Raw Kafka events will appear here.</p>
             )}
             {events.map((event) => (
               <article
@@ -171,19 +199,32 @@ export default function App() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.id}>
-                    <td>
-                      {payment.amount} {payment.currency}
-                    </td>
-                    <td>{payment.payerEmail}</td>
-                    <td>
-                      <span className={`badge badge-${payment.status.toLowerCase()}`}>
-                        {payment.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {payments.map((payment) => {
+                  const status = derivePaymentStatus(
+                    payment.id,
+                    payment.status,
+                    pipelines,
+                  );
+
+                  return (
+                    <tr
+                      key={payment.id}
+                      className={
+                        payment.id === activePaymentId ? 'row-active' : undefined
+                      }
+                    >
+                      <td>
+                        {payment.amount} {payment.currency}
+                      </td>
+                      <td>{payment.payerEmail}</td>
+                      <td>
+                        <span className={`badge badge-${status.toLowerCase()}`}>
+                          {status}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
